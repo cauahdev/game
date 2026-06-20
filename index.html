@@ -1,1087 +1,408 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CH Games - 30 LEVELS DE BOA</title>
+    <title>NEON RAGE - 50 NÍVEIS DE BOA</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg: #0a0a0c;
+            --primary: #ff0055;
+            --secondary: #00f2ff;
+            --accent: #bc00ff;
+            --text: #ffffff;
+            --coin: #f1c40f;
+            --portal: #00ff88;
         }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            background: #ffffff;
+            background: var(--bg);
+            color: var(--text);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            font-family: 'Courier New', monospace;
-            width: 100%;
-            overflow-x: hidden;
-            overflow-y: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            overflow: hidden;
+            user-select: none;
         }
-
-        #wrapper {
-            background: #ffffff;
-            border: 3px solid #000000;
-            width: 100%;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-
 
         #hud {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 20px;
-            background: #ffffff;
-            border-bottom: 3px solid #000000;
-            flex-wrap: wrap;
-            gap: 10px;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 800px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+            z-index: 10;
         }
 
-        .hud-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-        }
+        .hud-item { text-align: center; }
+        .hud-label { font-size: 10px; text-transform: uppercase; color: #888; letter-spacing: 2px; }
+        .hud-val { font-size: 22px; font-weight: 900; color: var(--text); display: block; }
+        #deaths-val { color: var(--primary); }
 
-        .hud-label {
-            font-size: 11px;
-            color: #666;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: bold;
-        }
-
-        .hud-val {
-            font-size: 20px;
-            font-weight: bold;
-            color: #000000;
-        }
-
-        #deaths-val {
-            color: #FF0000;
-        }
-
-        #canvas-wrap {
+        #canvas-container {
             position: relative;
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: visible;
-            padding-bottom: 10px;
+            margin: 20px;
+            border: 4px solid #1a1a1a;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
         }
 
         canvas {
             display: block;
+            background: #000;
             cursor: none;
-            background: #ffffff;
-            border: none;
-            max-width: 100%;
-            max-height: 100%;
-            touch-action: none;
-        }
-
-        #skip-btn-fixed {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            background: #FFA500;
-            color: white;
-            border: 2px solid #000000;
-            padding: 12px 24px;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            letter-spacing: 1px;
-            transition: background 0.2s, transform 0.1s;
-            z-index: 5;
-        }
-
-        #skip-btn-fixed:hover {
-            background: #FF8C00;
-        }
-
-        /* BOTÃO DIABINHO SECRETO */
-        #devil-btn {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            width: 52px;
-            height: 52px;
-            background: linear-gradient(145deg, #c0392b, #8e1a10);
-            border: 2px solid #000;
-            border-radius: 50%;
-            cursor: pointer;
-            z-index: 5;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.5);
-            animation: pulse-devil 2s infinite;
-            transition: transform 0.15s;
-            user-select: none;
-        }
-
-        #devil-btn:hover {
-            transform: scale(1.12) rotate(-5deg);
-        }
-
-        #devil-btn:active {
-            transform: scale(0.95);
-        }
-
-        @keyframes pulse-devil {
-            0% {
-                box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.6);
-            }
-
-            70% {
-                box-shadow: 0 0 0 10px rgba(192, 57, 43, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(192, 57, 43, 0);
-            }
-        }
-
-        /* MODAL CÓDIGO SECRETO */
-        #secret-modal {
-            display: none;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 30;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        #secret-modal.active {
-            display: flex;
-        }
-
-        .secret-box {
-            background: #fff;
-            border: 3px solid #c0392b;
-            padding: 32px 28px;
-            max-width: 420px;
-            width: 100%;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 0 40px rgba(192, 57, 43, 0.4);
-            animation: secret-pop 0.3s cubic-bezier(.34, 1.56, .64, 1);
-        }
-
-        @keyframes secret-pop {
-            from {
-                transform: scale(0.7);
-                opacity: 0;
-            }
-
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .secret-devil-icon {
-            font-size: 52px;
-            display: block;
-            margin-bottom: 10px;
-            animation: wiggle 1s infinite;
-        }
-
-        @keyframes wiggle {
-
-            0%,
-            100% {
-                transform: rotate(-6deg);
-            }
-
-            50% {
-                transform: rotate(6deg);
-            }
-        }
-
-        .secret-box h2 {
-            font-size: 20px;
-            color: #c0392b;
-            margin-bottom: 6px;
-            letter-spacing: 2px;
-        }
-
-        .secret-box p {
-            font-size: 13px;
-            color: #555;
-            margin-bottom: 18px;
-            line-height: 1.6;
-        }
-
-        .secret-input-group {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-
-        .secret-input-group input {
-            flex: 1;
-            min-width: 160px;
-            padding: 11px 14px;
-            font-size: 15px;
-            border: 2px solid #000;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            text-align: center;
-            letter-spacing: 3px;
-        }
-
-        .secret-input-group button {
-            background: #c0392b;
-            color: #fff;
-            border: 2px solid #000;
-            padding: 11px 20px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: 'Courier New', monospace;
-            transition: background 0.2s;
-        }
-
-        .secret-input-group button:hover {
-            background: #8e1a10;
-        }
-
-        .secret-feedback {
-            font-size: 16px;
-            font-weight: bold;
-            min-height: 28px;
-        }
-
-        .secret-feedback.ok {
-            color: #27ae60;
-        }
-
-        .secret-feedback.err {
-            color: #c0392b;
-        }
-
-        .secret-close {
-            position: absolute;
-            top: 10px;
-            right: 14px;
-            background: none;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-            color: #888;
-            font-weight: bold;
-        }
-
-        .secret-close:hover {
-            color: #000;
         }
 
         #overlay {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.95);
-            z-index: 10;
             text-align: center;
-            padding: 20px;
-            border: 3px solid #000000;
-            overflow-y: auto;
+            padding: 40px;
+            z-index: 100;
         }
 
         #overlay h1 {
-            font-size: 32px;
-            color: #FF0000;
-            margin-bottom: 12px;
-            letter-spacing: 2px;
-            font-weight: bold;
+            font-size: 48px;
+            color: var(--primary);
+            text-shadow: 0 0 30px var(--primary);
+            margin-bottom: 20px;
+            font-weight: 900;
         }
 
-        #overlay p {
-            color: #333;
-            font-size: 14px;
-            margin-bottom: 24px;
-            line-height: 1.8;
-        }
+        #overlay p { font-size: 16px; margin-bottom: 30px; line-height: 1.6; max-width: 600px; color: #ccc; }
 
-        #overlay-buttons {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        #overlay button {
-            background: #FF0000;
+        button {
+            background: var(--primary);
             color: white;
-            border: 2px solid #000000;
-            padding: 12px 36px;
-            font-family: 'Courier New', monospace;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            letter-spacing: 1px;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        #overlay button:hover {
-            background: #CC0000;
-        }
-
-        #overlay button:active {
-            transform: scale(0.97);
-        }
-
-        .sub {
-            font-size: 12px;
-            color: #666;
-            margin-top: 12px;
-        }
-
-        #math-challenge {
-            display: none;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 20;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        #math-challenge.active {
-            display: flex;
-        }
-
-        .math-container {
-            background: white;
-            border: 3px solid #000;
-            padding: 30px;
-            max-width: 500px;
-            text-align: center;
-        }
-
-        .math-container h2 {
-            font-size: 24px;
-            color: #FF0000;
-            margin-bottom: 20px;
-            letter-spacing: 2px;
-        }
-
-        .math-question {
-            font-size: 28px;
-            color: #000;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        .math-input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .math-input-group input {
-            width: 150px;
-            padding: 12px;
-            font-size: 16px;
-            border: 2px solid #000;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-        }
-
-        .math-input-group button {
-            background: #FF0000;
-            color: white;
-            border: 2px solid #000;
-            padding: 12px 24px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            font-family: 'Courier New', monospace;
-            transition: background 0.2s;
-        }
-
-        .math-input-group button:hover {
-            background: #CC0000;
-        }
-
-        .math-feedback {
+            border: none;
+            padding: 15px 40px;
             font-size: 18px;
             font-weight: bold;
-            margin-top: 15px;
-            min-height: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+            font-family: inherit;
         }
 
-        .math-feedback.correct {
-            color: #00AA00;
+        button:hover {
+            transform: scale(1.05);
+            background: #ff2a70;
+            box-shadow: 0 0 35px rgba(255, 0, 85, 0.8);
         }
 
-        .math-feedback.incorrect {
-            color: #FF0000;
+        #skip-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 12px;
+            background: #222;
+            opacity: 0.6;
+            letter-spacing: 1px;
+            color: white;
+            border: 1px solid #444;
+            cursor: pointer;
         }
+
+        #skip-btn:hover { opacity: 1; background: var(--accent); }
 
         #mobile-controls {
-            background: #ffffff;
-            padding: 14px;
-            border-top: 3px solid #000000;
             display: none;
-            width: 100%;
-            position: relative;
-            z-index: 20;
+            grid-template-columns: repeat(3, 75px);
+            gap: 12px;
+            margin-top: 15px;
         }
 
-        .dpad {
-            display: grid;
-            grid-template-columns: 70px 70px 70px;
-            grid-template-rows: 70px 70px 70px;
-            gap: 8px;
-            margin: auto;
-            width: fit-content;
-        }
-
-        .dpad-btn {
-            background: #f0f0f0;
-            border: 3px solid #000000;
-            color: #000000;
-            font-size: 28px;
-            cursor: pointer;
+        .ctrl-btn {
+            width: 75px;
+            height: 75px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            transition: background 0.1s;
-            font-weight: bold;
-            border-radius: 12px;
+            font-size: 28px;
+            color: white;
             touch-action: manipulation;
         }
 
-        .dpad-btn:active {
-            background: #FF0000;
-            color: white;
-        }
-
-        .dpad-empty {
-            background: transparent;
-            border: none;
-        }
-
         @media (max-width: 768px) {
-
-            body {
-                justify-content: flex-start;
-            }
-
-            #mobile-controls {
-                display: block;
-            }
-
-            canvas {
-                max-width: 100vw;
-                height: auto;
-            }
-
-            .hud-label {
-                font-size: 9px;
-            }
-
-            .hud-val {
-                font-size: 15px;
-            }
-
-            #overlay h1 {
-                font-size: 22px;
-            }
-
-            #overlay p {
-                font-size: 12px;
-            }
-
-            #devil-btn {
-                width: 46px;
-                height: 46px;
-                font-size: 22px;
-                bottom: 10px;
-                left: 10px;
-            }
-
-            #skip-btn-fixed {
-                padding: 9px 14px;
-                font-size: 11px;
-                bottom: 10px;
-                right: 10px;
-            }
+            #mobile-controls { display: grid; }
+            #hud { padding: 10px; }
+            .hud-val { font-size: 18px; }
+            #overlay h1 { font-size: 32px; }
+            #overlay p { font-size: 14px; }
         }
     </style>
 </head>
-
 <body>
-    <div id="wrapper">
-        <div id="hud">
-            <div class="hud-item"><span class="hud-label">Nível</span><span class="hud-val" id="level-val">1</span>
-            </div>
-            <div class="hud-item"><span class="hud-label">Mortes</span><span class="hud-val" id="deaths-val">0</span>
-            </div>
-            <div class="hud-item"><span class="hud-label">Moedas</span><span class="hud-val" id="coins-val">0/0</span>
-            </div>
-            <div class="hud-item"><span class="hud-label">Recorde</span><span class="hud-val" id="best-val">0</span>
-            </div>
-        </div>
-        <div id="canvas-wrap">
-            <canvas id="gc"></canvas>
-            <button id="skip-btn-fixed" style="display:none;">PULAR FASE</button>
+    <div id="hud">
+        <div class="hud-item"><span class="hud-label">Nível</span><span class="hud-val" id="level-val">1/50</span></div>
+        <div class="hud-item"><span class="hud-label">Mortes</span><span class="hud-val" id="deaths-val">0</span></div>
+        <div class="hud-item"><span class="hud-label">Moedas</span><span class="hud-val" id="coins-val">0/0</span></div>
+    </div>
 
-
-            <button id="devil-btn" title="Psst... código secreto ">🫠</button>
-
-            <div id="overlay">
-                <h1>CH Games - 30 NÍVEIS DE BOA</h1>
-                <p>Chegue até a zona verde.<br>Colete todas as moedas amarelas.<br>Não toque nos círculos
-                    azuis.<br><br>Use WASD ou setas do teclado.<br><span style="color:#FF0000;font-weight:bold;">⚠️
-                        DESAFIO: TENTE NÃO ELEVAR O CORTISOL</span></p>
-                <div id="overlay-buttons"><button id="start-btn">INICIAR SOFRIMENTO</button></div>
-                <div class="sub">Inspirado em Perda de Tempo</div>
-            </div>
-
-            <!-- MODAL CÓDIGO SECRETO -->
-            <div id="secret-modal">
-                <div class="secret-box">
-                    <button class="secret-close" onclick="closeSecretModal()">✕</button>
-                    <span class="secret-devil-icon">😈</span>
-                    <h2>CÓDIGO SECRETO</h2>
-                    <p>Você achou o botão secreto!<br>Digite o código</p>
-                    <div class="secret-input-group">
-                        <input type="text" id="secret-input" placeholder="código..." autocomplete="off" />
-                        <button onclick="checkSecretCode()">OK</button>
-                    </div>
-                    <div class="secret-feedback" id="secret-feedback"></div>
-                </div>
-            </div>
-
-            <div id="math-challenge">
-                <div class="math-container" style="position:relative;">
-                    <button onclick="closeMathChallenge()"
-                        style="position:absolute;top:10px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:#888;font-weight:bold;line-height:1;">✕</button>
-                    <h2>PRA NÃO ZERAR</h2>
-                    <div id="skips-left-label" style="font-size:12px;color:#888;margin-bottom:8px;"></div>
-                    <div class="math-question" id="math-question"></div>
-                    <div class="math-input-group">
-                        <input type="number" id="math-answer" placeholder="Sua resposta">
-                        <button onclick="checkMathAnswer()">RESPONDER</button>
-                    </div>
-                    <div class="math-feedback" id="math-feedback"></div>
-                </div>
-            </div>
-        </div>
-        <div id="mobile-controls">
-            <div class="dpad">
-                <div class="dpad-empty"></div>
-                <div class="dpad-btn" id="btn-up">▲</div>
-                <div class="dpad-empty"></div>
-                <div class="dpad-btn" id="btn-left">◀</div>
-                <div class="dpad-empty"></div>
-                <div class="dpad-btn" id="btn-right">▶</div>
-                <div class="dpad-empty"></div>
-                <div class="dpad-btn" id="btn-down">▼</div>
-                <div class="dpad-empty"></div>
-            </div>
+    <div id="canvas-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="overlay">
+            <h1 id="ov-title">CH Games - 50 NÍVEIS DE BOA</h1>
+            <p id="ov-desc">Chegue até a zona ciano.<br>Colete todas as moedas amarelas.<br>Não toque em nada que brilhe.<br><br>WASD ou Setas.</p>
+            <button id="start-btn">INICIAR SOFRIMENTO</button>
         </div>
     </div>
 
+    <div id="mobile-controls">
+        <div></div><div class="ctrl-btn" id="btn-up">▲</div><div></div>
+        <div class="ctrl-btn" id="btn-left">◀</div><div class="ctrl-btn" id="btn-down">▼</div><div class="ctrl-btn" id="btn-right">▶</div>
+    </div>
+
+    <button id="skip-btn">PULAR FASE (+50 MORTES)</button>
+
     <script>
-        const canvas = document.getElementById('gc');
+        const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const W = 800, H = 500;
+        canvas.width = W; canvas.height = H;
 
-        function resizeCanvas() {
-            const wrap = document.getElementById('canvas-wrap');
-            const hud = document.getElementById('hud');
-            const mob = document.getElementById('mobile-controls');
-
-            const controlsHeight = window.innerWidth <= 768
-                ? mob.offsetHeight
-                : 0;
-
-            const availH = window.innerHeight
-                - hud.offsetHeight
-                - controlsHeight
-                - 20;
-
-            const availW = window.innerWidth;
-
-            const ratio = 640 / 400;
-
-            let w = availW;
-            let h = availH;
-
-            if (w / h > ratio) {
-                w = h * ratio;
-            } else {
-                h = w / ratio;
-            }
-
-            canvas.width = 640;
-            canvas.height = 400;
-
-            canvas.style.width = w + 'px';
-            canvas.style.height = h + 'px';
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        const W = 640, H = 400;
-        let deaths = 0, level = 1, gameRunning = false, coinsCollected = 0;
-        let bestDeaths = 0, flash = 0;
-        let keys = {}, mobileDir = { up: false, down: false, left: false, right: false };
-        let ld = null, coinsLeft = [], player = {}, enemies = [];
-        let mathChallenge = null, mathAnswerCorrect = false;
-        let skipCount = 0;
-        const MAX_SKIPS = 10;
-        const CELL = 40, ROWS = 10, COLS = 16, PSIZE = 16, ENEMY_R = 10, COIN_R = 6, SPEED = 3;
-
-        function grid(c, r) { return { x: c * CELL, y: r * CELL }; }
-
-        // ===== BOTÃO DIABINHO =====
-        function openSecretModal() {
-            if (!gameRunning && !ld) return; // só aparece durante o jogo
-            gameRunning = false;
-            document.getElementById('secret-input').value = '';
-            document.getElementById('secret-feedback').textContent = '';
-            document.getElementById('secret-feedback').className = 'secret-feedback';
-            document.getElementById('secret-modal').classList.add('active');
-            setTimeout(() => document.getElementById('secret-input').focus(), 100);
-        }
-
-        function closeSecretModal() {
-            document.getElementById('secret-modal').classList.remove('active');
-            if (ld) gameRunning = true;
-        }
-
-        function checkSecretCode() {
-            const val = document.getElementById('secret-input').value.trim().toLowerCase();
-            const fb = document.getElementById('secret-feedback');
-            if (val === 'meubem') {
-                fb.textContent = '💕 Código aceito! Pulando para a fase 16...';
-                fb.className = 'secret-feedback ok';
-                setTimeout(() => {
-                    document.getElementById('secret-modal').classList.remove('active');
-                    level = 16;
-                    loadLevel(level);
-                    gameRunning = true;
-                }, 1500);
-            } else {
-                fb.textContent = '❌ Código errado! Tente de novo.';
-                fb.className = 'secret-feedback err';
-                document.getElementById('secret-input').value = '';
-                document.getElementById('secret-input').focus();
-                // Shake
-                const box = document.querySelector('.secret-box');
-                box.style.animation = 'none';
-                box.offsetHeight;
-                box.style.animation = 'shake 0.4s ease';
-            }
-        }
-
-        // Permite Enter no input secreto
-        document.getElementById('secret-input').addEventListener('keydown', e => {
-            if (e.key === 'Enter') checkSecretCode();
-        });
-
-        // Adiciona animação shake via CSS dinâmico
-        const shakeStyle = document.createElement('style');
-        shakeStyle.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }`;
-        document.head.appendChild(shakeStyle);
-
-        document.getElementById('devil-btn').addEventListener('click', openSecretModal);
-        // ==========================
-
-        function generateMathChallenge() {
-            const types = ['add', 'sub', 'mul', 'div', 'mix'];
-            const type = types[Math.floor(Math.random() * types.length)];
-            let a, b, c, answer, question;
-            if (type === 'add') { a = Math.floor(Math.random() * 200) + 50; b = Math.floor(Math.random() * 200) + 50; answer = a + b; question = `${a} + ${b} = ?`; }
-            else if (type === 'sub') { a = Math.floor(Math.random() * 300) + 100; b = Math.floor(Math.random() * a) + 50; answer = a - b; question = `${a} - ${b} = ?`; }
-            else if (type === 'mul') { a = Math.floor(Math.random() * 25) + 12; b = Math.floor(Math.random() * 15) + 5; answer = a * b; question = `${a} × ${b} = ?`; }
-            else if (type === 'div') { b = Math.floor(Math.random() * 15) + 5; answer = Math.floor(Math.random() * 20) + 5; a = answer * b; question = `${a} ÷ ${b} = ?`; }
-            else { a = Math.floor(Math.random() * 10) + 1; b = Math.floor(Math.random() * 10) + 1; c = Math.floor(Math.random() * 5) + 2; answer = (a + b) * c; question = `(${a} + ${b}) × ${c} = ?`; }
-            return { question, answer };
-        }
-
-        function showMathChallenge() {
-            if (skipCount >= MAX_SKIPS) {
-                gameRunning = true;
-                alert('Sem pulos restantes! (Limite: ' + MAX_SKIPS + ')');
-                return;
-            }
-            mathChallenge = generateMathChallenge();
-            document.getElementById('math-question').textContent = mathChallenge.question;
-            document.getElementById('math-answer').value = '';
-            document.getElementById('math-feedback').textContent = '';
-            document.getElementById('skips-left-label').textContent = 'Pulos restantes: ' + (MAX_SKIPS - skipCount) + ' de ' + MAX_SKIPS;
-            document.getElementById('math-challenge').classList.add('active');
-            document.getElementById('math-answer').focus();
-            mathAnswerCorrect = false;
-        }
-
-        function checkMathAnswer() {
-            const userAnswer = parseInt(document.getElementById('math-answer').value);
-            const feedback = document.getElementById('math-feedback');
-            if (isNaN(userAnswer)) { feedback.textContent = 'Digite um número válido!'; feedback.className = 'math-feedback incorrect'; return; }
-            if (userAnswer === mathChallenge.answer) { feedback.textContent = '✓ CORRETO! Pulando fase...'; feedback.className = 'math-feedback correct'; mathAnswerCorrect = true; setTimeout(hideMathChallenge, 1200); }
-            else { feedback.textContent = '✗ ERRADO! Tente outra conta.'; feedback.className = 'math-feedback incorrect'; setTimeout(showMathChallenge, 1000); }
-        }
-
-        function hideMathChallenge() {
-            document.getElementById('math-challenge').classList.remove('active');
-            if (mathAnswerCorrect) { skipCount++; level++; if (level > 30) { showVictory(); return; } loadLevel(level); gameRunning = true; }
-        }
-
-        function closeMathChallenge() {
-            document.getElementById('math-challenge').classList.remove('active');
-            if (ld) gameRunning = true;
-        }
-
-        function showVictory() {
-            showOverlay('VOCÊ VENCEU O IMPOSSÍVEL! 🎉', 'Completou todos os 30 níveis com ' + deaths + ' mortes.\nVocê é um gênio masoquista!', 'REINICIAR TUDO', () => { level = 1; deaths = 0; bestDeaths = 0; skipCount = 0; loadLevel(1); gameRunning = true; hideOverlay(); });
-            gameRunning = false;
-        }
-
-        const levels = [];
-        for (let i = 1; i <= 11; i++) {
-            let l = { start: grid(1, 4), end: { x: W - CELL * 2, y: CELL * 4, w: CELL, h: CELL }, safe: [{ x: 0, y: 0, w: CELL * 2, h: H }, { x: W - CELL * 2, y: 0, w: CELL * 2, h: H }], coins: [grid(5, 3), grid(8, 3), grid(11, 3), grid(5, 6), grid(8, 6), grid(11, 6)], enemies: [] };
-            // Fase 1 - Introdução: 2 lineares lentos
-            if (i === 1) l.enemies = [{ x: 200, y: 100, r: ENEMY_R, vx: 1.5, vy: 0, type: 'linear', bounds: { x1: 100, x2: 520, y1: 0, y2: H } }, { x: 200, y: 280, r: ENEMY_R, vx: -1.5, vy: 0, type: 'linear', bounds: { x1: 100, x2: 520, y1: 0, y2: H } }];
-            // Fase 2 - 3 lineares, um vertical
-            else if (i === 2) l.enemies = [{ x: 200, y: 80, r: ENEMY_R, vx: 2, vy: 0, type: 'linear', bounds: { x1: 80, x2: 530, y1: 0, y2: H } }, { x: 350, y: 200, r: ENEMY_R, vx: 0, vy: 2, type: 'linear', bounds: { x1: 0, x2: W, y1: 80, y2: 330 } }, { x: 200, y: 320, r: ENEMY_R, vx: -2, vy: 0, type: 'linear', bounds: { x1: 80, x2: 530, y1: 0, y2: H } }];
-            // Fase 3 - Circulares lentos
-            else if (i === 3) l.enemies = [{ x: 320, y: 200, r: ENEMY_R, cx: 320, cy: 200, angle: 0, angV: 0.03, radius: 90, type: 'circle' }, { x: 320, y: 200, r: ENEMY_R, cx: 320, cy: 200, angle: Math.PI, angV: 0.03, radius: 90, type: 'circle' }, { x: 320, y: 200, r: ENEMY_R, cx: 320, cy: 200, angle: Math.PI / 2, angV: -0.04, radius: 130, type: 'circle' }];
-            // Fase 4 - Verticais com gap
-            else if (i === 4) l.enemies = Array.from({ length: 5 }, (_, k) => ({ x: 150 + k * 90, y: 200, r: ENEMY_R, vx: 0, vy: 2 + k * 0.3, type: 'linear', bounds: { x1: 0, x2: W, y1: 40, y2: 360 } }));
-            // Fase 5 - Dois circulares + 1 linear
-            else if (i === 5) l.enemies = [{ x: 200, y: 200, r: ENEMY_R, cx: 200, cy: 200, angle: 0, angV: 0.05, radius: 80, type: 'circle' }, { x: 400, y: 200, r: ENEMY_R, cx: 400, cy: 200, angle: Math.PI, angV: -0.05, radius: 80, type: 'circle' }, { x: 300, y: 200, r: ENEMY_R, vx: 2.5, vy: 0, type: 'linear', bounds: { x1: 100, x2: 520, y1: 0, y2: H } }];
-            // Fase 6 - Wave + bounce
-            else if (i === 6) l.enemies = [{ x: 200, y: 200, r: ENEMY_R, ox: 200, oy: 200, angV: 0.04, radius: 110, type: 'wave', t: 0 }, { x: 350, y: 200, r: ENEMY_R, ox: 350, oy: 100, angV: 0.05, radius: 80, type: 'wave', t: Math.PI }, { x: 150, y: 100, r: ENEMY_R, vx: 3, vy: 3, type: 'bounce', bounds: { x1: 80, x2: 560, y1: 40, y2: 360 } }];
-            // Fase 7 - Verticais alternados
-            else if (i === 7) l.enemies = Array.from({ length: 7 }, (_, k) => ({ x: 120 + k * 65, y: 200, r: ENEMY_R, vx: 0, vy: k % 2 === 0 ? 2.5 : -2.5, type: 'linear', bounds: { x1: 0, x2: W, y1: 40, y2: 360 } }));
-            // Fase 8 - 3 orbitando centro
-            else if (i === 8) l.enemies = [{ x: 150, y: 120, r: ENEMY_R, cx: 300, cy: 200, angle: 0, angV: 0.05, radius: 160, type: 'circle' }, { x: 150, y: 280, r: ENEMY_R, cx: 300, cy: 200, angle: Math.PI / 2, angV: 0.05, radius: 160, type: 'circle' }, { x: 450, y: 200, r: ENEMY_R, cx: 300, cy: 200, angle: Math.PI, angV: 0.05, radius: 160, type: 'circle' }];
-            // Fase 9 - Cruzamento horizontal + vertical
-            else if (i === 9) l.enemies = [{ x: 200, y: 100, r: ENEMY_R, vx: 3, vy: 0, type: 'linear', bounds: { x1: 100, x2: 520, y1: 0, y2: H } }, { x: 200, y: 280, r: ENEMY_R, vx: -3, vy: 0, type: 'linear', bounds: { x1: 100, x2: 520, y1: 0, y2: H } }, { x: 100, y: 200, r: ENEMY_R, vx: 0, vy: 3, type: 'linear', bounds: { x1: 0, x2: W, y1: 80, y2: 320 } }];
-            // Fase 10 - 4 orbitando
-            else if (i === 10) l.enemies = Array.from({ length: 4 }, (_, k) => ({ x: 200, y: 200, r: ENEMY_R, cx: 320, cy: 200, angle: k * (Math.PI / 2), angV: 0.07, radius: 120, type: 'circle' }));
-            // Fase 11 - 3 lineares rápidos
-            else if (i === 11) l.enemies = [{ x: 200, y: 200, r: ENEMY_R, vx: 3.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }, { x: 400, y: 200, r: ENEMY_R, vx: -3.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }, { x: 320, y: 100, r: ENEMY_R, vx: 0, vy: 3.5, type: 'linear', bounds: { x1: 0, x2: W, y1: 60, y2: 340 } }];
-            levels.push(l);
-        }
-        // Fase 12 - Espiral de 10 orbitais moderados
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 10 }, (_, i) => ({ x: 320, y: 200, r: 8, cx: 320, cy: 200, angle: i * (Math.PI / 5), angV: 0.06, radius: 50 + i * 13, type: 'circle' }))
-        });
-        // Fase 13 - Bloco com 2 inimigos lentos
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            blockGoal: true, block: { x: 220, y: 180, w: 20, h: 20 }, blockTarget: { x: 500, y: 180, w: 30, h: 30 }, coins: [],
-            enemies: [{ x: 150, y: 100, r: 10, vx: 2.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }, { x: 500, y: 300, r: 10, vx: -2.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }]
-        });
-        // Fase 14 - Chuva moderada (15 bolas)
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 15 }, (_, i) => ({ x: 100 + i * 30, y: Math.random() * 400, r: 6, vx: 0, vy: 3 + Math.random() * 2, type: 'linear', bounds: { x1: 0, x2: W, y1: 0, y2: H } }))
-        });
-        // Fase 15 - Bounce moderado (12 bolas)
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(4, 2), grid(12, 6)], enemies: Array.from({ length: 12 }, (_, i) => ({ x: 100 + i * 38, y: 100 + (i % 2) * 200, r: 9, vx: (Math.random() > 0.5 ? 1 : -1) * 2.5, vy: (Math.random() > 0.5 ? 1 : -1) * 2.5, type: 'bounce', bounds: { x1: 80, x2: 560, y1: 40, y2: 360 } }))
-        });
-        // Fase 16 - Espiral 12 orbitais velocidade moderada (era impossível)
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 12 }, (_, i) => ({ x: 320, y: 200, r: 8, cx: 320, cy: 200, angle: i * (Math.PI / 6), angV: 0.07, radius: 35 + i * 14, type: 'circle' }))
-        });
-        // Fase 17 - Bloco com vertical + horizontal moderados
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            blockGoal: true, block: { x: 120, y: 180, w: 20, h: 20 }, blockTarget: { x: 480, y: 180, w: 30, h: 30 }, coins: [],
-            enemies: [{ x: 320, y: 100, r: 12, vx: 0, vy: 3.5, type: 'linear', bounds: { x1: 0, x2: W, y1: 60, y2: 340 } }, { x: 200, y: 200, r: 12, vx: 3, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }]
-        });
-        // Fase 18 - Corredor com 8 lineares
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            walls: [{ x: 80, y: 0, w: 400, h: 120 }, { x: 80, y: 280, w: 400, h: 120 }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 8 }, (_, i) => ({ x: 100 + i * 55, y: 200, r: 10, vx: 3.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }))
-        });
-        // Fase 19 - Orbitais espaçados crescentes
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 8 }, (_, i) => ({ x: 320, y: 200, r: 8, cx: 320, cy: 200, angle: i * (Math.PI / 4), angV: 0.06 + i * 0.005, radius: 35 + i * 22, type: 'circle' }))
-        });
-        // Fase 20 - Bloco + 5 verticais moderados
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            blockGoal: true, block: { x: 150, y: 150, w: 25, h: 25 }, blockTarget: { x: 450, y: 250, w: 40, h: 40 }, coins: [],
-            enemies: Array.from({ length: 5 }, (_, k) => ({ x: 100 + k * 100, y: 200, r: 15, vx: 0, vy: 3, type: 'linear', bounds: { x1: 0, x2: W, y1: 50, y2: 350 } }))
-        });
-        // Fase 21 - 3 lineares rápidos em direções opostas
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(5, 2), grid(11, 6)], enemies: [{ x: 100, y: 100, r: 10, vx: 4.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }, { x: 500, y: 300, r: 10, vx: -4.5, vy: 0, type: 'linear', bounds: { x1: 80, x2: 560, y1: 0, y2: H } }, { x: 320, y: 200, r: 10, vx: 0, vy: 4, type: 'linear', bounds: { x1: 0, x2: W, y1: 60, y2: 340 } }]
-        });
-        // Fase 22 - 18 bounces moderados
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 18 }, (_, i) => ({ x: Math.random() * 500 + 80, y: Math.random() * 300 + 40, r: 6, vx: (Math.random() > 0.5 ? 1 : -1) * 3, vy: (Math.random() > 0.5 ? 1 : -1) * 3, type: 'bounce', bounds: { x1: 80, x2: 560, y1: 40, y2: 360 } }))
-        });
-        // Fase 23 - 2 orbitais grandes e rápidos
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: [{ x: 320, y: 200, r: 14, cx: 320, cy: 200, angle: 0, angV: 0.09, radius: 140, type: 'circle' }, { x: 320, y: 200, r: 14, cx: 320, cy: 200, angle: Math.PI, angV: 0.09, radius: 140, type: 'circle' }, { x: 320, y: 200, r: 10, cx: 320, cy: 200, angle: Math.PI / 2, angV: -0.07, radius: 80, type: 'circle' }]
-        });
-        // Fase 24 - 10 orbitais em sentido contrário
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(4, 2), grid(12, 6)], enemies: Array.from({ length: 10 }, (_, i) => ({ x: 320, y: 200, r: 10, cx: 320, cy: 200, angle: i * (Math.PI / 5), angV: -0.07, radius: 90, type: 'circle' }))
-        });
-        // Fase 25 - 16 verticais alternados rápidos
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 16 }, (_, i) => ({ x: 110 + i * 27, y: 200, r: 8, vx: 0, vy: i % 2 === 0 ? 4 : -4, type: 'linear', bounds: { x1: 0, x2: W, y1: 40, y2: 360 } }))
-        });
-        // Fase 26 - Zig Zag bounces moderado-alto
-        levels.push({
-            start: grid(1, 1), end: { x: 560, y: 320, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: 80 }, { x: 560, y: 280, w: 80, h: 120 }],
-            coins: [grid(7, 4)], enemies: Array.from({ length: 10 }, (_, k) => ({ x: 100 + k * 40, y: 100 + k * 20, r: 10, vx: 3.5, vy: 3.5, type: 'bounce', bounds: { x1: 80, x2: 560, y1: 40, y2: 360 } }))
-        });
-        // Fase 27 - 6 orbitais em velocidades crescentes
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 6 }, (_, k) => ({ x: 320, y: 200, r: 12, cx: 320, cy: 200, angle: k * (Math.PI / 3), angV: 0.05 + k * 0.025, radius: 45 + k * 28, type: 'circle' }))
-        });
-        // Fase 28 - Chuva densa (25 bolas rápidas)
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(8, 4)], enemies: Array.from({ length: 25 }, (_, k) => ({ x: 90 + k * 18, y: Math.random() * 400, r: 5, vx: 0, vy: 5 + Math.random() * 2, type: 'linear', bounds: { x1: 0, x2: W, y1: 0, y2: H } }))
-        });
-        // Fase 29 - Penúltima: mix caótico moderado-alto
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(4, 2), grid(12, 6), grid(8, 4)], enemies: [
-                ...Array.from({ length: 5 }, (_, k) => ({ x: 100 + k * 90, y: 200, r: 9, vx: 0, vy: k % 2 === 0 ? 4 : -4, type: 'linear', bounds: { x1: 0, x2: W, y1: 40, y2: 360 } })),
-                ...Array.from({ length: 5 }, (_, k) => ({ x: 320, y: 200, r: 9, cx: 320, cy: 200, angle: k * (Math.PI * 2 / 5), angV: 0.08, radius: 90, type: 'circle' })),
-                { x: 150, y: 150, r: 9, vx: 3, vy: 3, type: 'bounce', bounds: { x1: 80, x2: 560, y1: 40, y2: 360 } }
-            ]
-        });
-        // Fase 30 - O fim: espiral máxima com 15 orbitais
-        levels.push({
-            start: grid(1, 4), end: { x: 560, y: 180, w: 40, h: 40 }, safe: [{ x: 0, y: 0, w: 80, h: H }, { x: 560, y: 0, w: 80, h: H }],
-            coins: [grid(4, 4), grid(8, 4), grid(12, 4)], enemies: Array.from({ length: 15 }, (_, k) => ({ x: 320, y: 200, r: 11, cx: 320, cy: 200, angle: k * (Math.PI / 7.5), angV: 0.1, radius: 30 + k * 12, type: 'circle' }))
-        });
+        let level = 1, deaths = 0, gameRunning = false, frame = 0;
+        let keys = {};
+        let entities = { enemies: [], lasers: [], portals: [], walls: [], coins: [], particles: [] };
+        let player = { x: 50, y: H/2, w: 20, h: 20, speed: 4.5 };
+        let goal = { x: 720, y: H/2 - 40, w: 80, h: 80, active: false };
+        let safeZones = [];
 
         const deathMessages = ['Que fraco... tente novamente.', 'HAHAHA! Você perdeu de novo!', 'Isso foi patético.', 'Você é bom em perder, hein?', 'Nem um animal perderia tanto.', 'Volta pro nível 1.', 'Que morte ridícula!', 'Você é realmente ruim nisso.', 'Mais uma morte? Que surpresa...', 'Isso foi tão previsível.', 'Você nunca vai conseguir.', 'Que desperdício de tempo.', 'Perder é seu hobby?', 'Impressionante... sua incompetência.', 'Tente não perder desta vez.', 'Você está piorando.', 'Nem vale a pena tentar.', 'Desista agora e poupe-se.', 'Você é um desastre.', 'Que morte estúpida.', 'Você está fazendo isso propositalmente?', 'Meu gato de estimação jogaria melhor.', 'Isso foi tão ruim que até dói.', 'Você deveria estar envergonhado.', 'LEVEL DEVIL TE VENCEU!', 'Pegou na pegadinha? Hahaha!'];
-        const levelUpMessages = ['Parabéns! Você conseguiu... por enquanto.', 'Nível completo. Os próximos vão te destruir.', 'Que sorte! Mas isso não vai durar.', 'Você passou? Milagre!', 'Aproveite essa vitória enquanto dura.', 'Nível completo. Prepare-se para o sofrimento.', 'Você foi sortudo desta vez.', 'Que alívio... mas vem mais por aí.', 'Nível superado. Os próximos são bem piores.', 'Você conseguiu, mas não vai conseguir nos próximos.', 'Que vitória sem brilho.', 'Parabéns por não morrer desta vez.', 'Você está apenas prolongando o sofrimento.', 'Nível superado. Boa sorte com o próximo.', 'Que vitória chata.', 'Você está apenas atrasando o inevitável.', 'Nível completo. Prepare-se para o caos.', 'Que vitória sem importância.', 'Você conseguiu! Mas por quanto tempo?', 'Nível feito. Os próximos vão ser brutais.', 'Que vitória sem emoção.', 'Você está apenas prorrogando sua derrota.', 'Parabéns por não desistir... ainda.', 'Nível superado. Mas o pior ainda vem.', 'Você conseguiu passar. Que surpresa desagradável.'];
 
-        function randomEndPos() {
-            // Evita bordas extremas e a área de início (lado esquerdo)
-            const margin = CELL;
-            const minX = CELL * 4; // longe do start
-            const maxX = W - CELL * 2;
-            const minY = margin;
-            const maxY = H - CELL * 2;
-            const gw = 40, gh = 40;
-            const x = Math.floor(Math.random() * (maxX - minX) / CELL) * CELL + minX;
-            const y = Math.floor(Math.random() * (maxY - minY) / CELL) * CELL + minY;
-            return { x, y, w: gw, h: gh };
+        class Enemy {
+            constructor(x, y, r, type, cfg) {
+                this.x = x; this.y = y; this.r = r; this.type = type;
+                this.vx = cfg.vx || 0; this.vy = cfg.vy || 0;
+                this.bounds = cfg.bounds || { x1: 0, x2: W, y1: 0, y2: H };
+                this.cx = cfg.cx; this.cy = cfg.cy; this.radius = cfg.radius || 50;
+                this.angle = cfg.angle || 0; this.angV = cfg.angV || 0.05;
+                this.color = cfg.color || '#00f2ff';
+            }
+            update() {
+                if (this.type === 'linear') {
+                    this.x += this.vx; this.y += this.vy;
+                    if (this.x - this.r < this.bounds.x1 || this.x + this.r > this.bounds.x2) this.vx *= -1;
+                    if (this.y - this.r < this.bounds.y1 || this.y + this.r > this.bounds.y2) this.vy *= -1;
+                } else if (this.type === 'circle') {
+                    this.angle += this.angV;
+                    this.x = this.cx + Math.cos(this.angle) * this.radius;
+                    this.y = this.cy + Math.sin(this.angle) * this.radius;
+                } else if (this.type === 'chaser') {
+                    const dx = (player.x + player.w/2) - this.x, dy = (player.y + player.h/2) - this.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    const s = 1.6 + (level * 0.015);
+                    this.x += (dx/dist) * s; this.y += (dy/dist) * s;
+                }
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+                ctx.fillStyle = this.color; ctx.shadowBlur = 15; ctx.shadowColor = this.color;
+                ctx.fill(); ctx.shadowBlur = 0;
+            }
+        }
+
+        class Laser {
+            constructor(x, y, w, h, delay, duration, offset = 0) {
+                this.x = x; this.y = y; this.w = w; this.h = h;
+                this.delay = delay; this.duration = duration;
+                this.timer = offset; this.active = false;
+            }
+            update() {
+                this.timer++;
+                const cycle = this.delay + this.duration;
+                this.active = (this.timer % cycle) > this.delay;
+            }
+            draw() {
+                if (this.active) {
+                    ctx.fillStyle = 'rgba(255, 0, 85, 0.8)'; ctx.shadowBlur = 20; ctx.shadowColor = '#ff0055';
+                    ctx.fillRect(this.x, this.y, this.w, this.h); ctx.shadowBlur = 0;
+                } else {
+                    ctx.strokeStyle = 'rgba(255, 0, 85, 0.2)'; ctx.setLineDash([5, 5]); ctx.strokeRect(this.x, this.y, this.w, this.h); ctx.setLineDash([]);
+                }
+            }
+        }
+
+        class Wall {
+            constructor(x, y, w, h, vx = 0, vy = 0, bounds = null) {
+                this.x = x; this.y = y; this.w = w; this.h = h;
+                this.vx = vx; this.vy = vy; this.bounds = bounds;
+            }
+            update() {
+                if (this.bounds) {
+                    this.x += this.vx; this.y += this.vy;
+                    if (this.x < this.bounds.x1 || this.x + this.w > this.bounds.x2) this.vx *= -1;
+                    if (this.y < this.bounds.y1 || this.y + this.h > this.bounds.y2) this.vy *= -1;
+                }
+            }
+            draw() {
+                ctx.fillStyle = '#15151a'; ctx.strokeStyle = '#bc00ff'; ctx.lineWidth = 2;
+                ctx.fillRect(this.x, this.y, this.w, this.h); ctx.strokeRect(this.x, this.y, this.w, this.h);
+            }
         }
 
         function loadLevel(n) {
-            const def = levels[n - 1];
-            ld = JSON.parse(JSON.stringify(def));
-            // Posição aleatória do botão verde a cada fase
-            ld.end = randomEndPos();
-            player = { x: ld.start.x + CELL / 2 - PSIZE / 2, y: ld.start.y + CELL / 2 - PSIZE / 2, w: PSIZE, h: PSIZE };
-            enemies = ld.enemies;
-            coinsLeft = ld.coins.map(c => ({ x: c.x + CELL / 2, y: c.y + CELL / 2, r: COIN_R, collected: false }));
-            coinsCollected = 0;
+            entities = { enemies: [], lasers: [], portals: [], walls: [], coins: [], particles: [] };
+            player.x = 40; player.y = H/2 - 10;
+            goal = { x: 720, y: H/2 - 40, w: 80, h: 80, active: false };
+            safeZones = [{ x: 0, y: 0, w: 100, h: H }];
+
+            if (n === 1) {
+                entities.enemies.push(new Enemy(400, 250, 20, 'linear', { vy: 5, bounds: { y1: 100, y2: 400 } }));
+                entities.coins.push({ x: 400, y: 250, r: 8, collected: false });
+            } else if (n === 2) {
+                entities.enemies.push(new Enemy(400, 250, 15, 'circle', { cx: 400, cy: 250, radius: 100 }));
+                entities.coins.push({ x: 400, y: 250, r: 8, collected: false });
+            } else if (n === 3) {
+                entities.lasers.push(new Laser(300, 0, 40, H, 60, 60));
+                entities.coins.push({ x: 320, y: 250, r: 8, collected: false });
+            } else if (n === 4) {
+                entities.enemies.push(new Enemy(600, 250, 15, 'chaser', { color: '#ff0055' }));
+                entities.coins.push({ x: 150, y: 100, r: 8, collected: false });
+            } else if (n === 5) {
+                entities.walls.push(new Wall(300, 100, 40, 300, 0, 3, { y1: 50, y2: 450 }));
+                entities.coins.push({ x: 450, y: 250, r: 8, collected: false });
+            } else if (n <= 15) {
+                for(let i=0; i<n-4; i++) entities.enemies.push(new Enemy(200+i*60, 250, 12, 'linear', { vy: 4+i }));
+                entities.coins.push({ x: 400, y: 100, r: 8, collected: false });
+            } else if (n <= 30) {
+                entities.enemies.push(new Enemy(W/2, H/2, 15, 'chaser', { color: '#ff0055' }));
+                entities.lasers.push(new Laser(0, H/2-20, W, 40, 70, 40));
+                for(let i=0; i<3; i++) entities.enemies.push(new Enemy(300+i*100, 250, 15, 'circle', { cx: 300+i*100, cy: 250, radius: 60, angV: 0.06 }));
+                entities.coins.push({ x: 200, y: 100, r: 8, collected: false }, { x: 600, y: 400, r: 8, collected: false });
+            } else if (n <= 45) {
+                entities.walls.push(new Wall(200, 0, 400, 40, 0, 5, { y1: 0, y2: H-40 }));
+                entities.lasers.push(new Laser(250, 0, 20, H, 40, 40), new Laser(500, 0, 20, H, 40, 40, 20));
+                entities.enemies.push(new Enemy(700, 100, 15, 'chaser', { color: '#ff0055' }));
+                for(let i=0; i<4; i++) entities.coins.push({ x: 200+i*120, y: 250, r: 8, collected: false });
+            } else {
+                entities.enemies.push(new Enemy(400, 250, 50, 'circle', { cx: 400, cy: 250, radius: 0, angV: 0.1, color: '#bc00ff' }));
+                for(let i=0; i<4; i++) entities.enemies.push(new Enemy(400, 250, 20, 'chaser', { color: '#ff0055' }));
+                entities.lasers.push(new Laser(0, 0, W, 20, 30, 30), new Laser(0, H-20, W, 20, 30, 30));
+                for(let i=0; i<8; i++) entities.coins.push({ x: Math.random()*600+100, y: Math.random()*400+50, r: 8, collected: false });
+            }
             updateHUD();
-            document.getElementById('skip-btn-fixed').style.display = 'block';
-            document.getElementById('devil-btn').style.display = 'flex';
         }
 
         function updateHUD() {
-            document.getElementById('level-val').textContent = level;
+            document.getElementById('level-val').textContent = `${level}/50`;
             document.getElementById('deaths-val').textContent = deaths;
-            document.getElementById('coins-val').textContent = coinsCollected + '/' + (coinsLeft ? coinsLeft.length : 0);
-            document.getElementById('best-val').textContent = bestDeaths;
-            const rem = MAX_SKIPS - skipCount;
-            const sb = document.getElementById('skip-btn-fixed');
-            if (sb) sb.textContent = 'PULAR FASE (' + rem + ')';
-            if (rem <= 0 && sb) { sb.style.background = '#999'; sb.style.cursor = 'not-allowed'; }
-            else if (sb) { sb.style.background = '#FFA500'; sb.style.cursor = 'pointer'; }
+            const collected = entities.coins.filter(c => c.collected).length;
+            document.getElementById('coins-val').textContent = `${collected}/${entities.coins.length}`;
+            goal.active = !entities.coins.some(c => !c.collected);
         }
 
-        function moveEnemies() {
-            for (let e of enemies) {
-                if (e.type === 'linear') { e.x += e.vx; e.y += e.vy; if (e.vx !== 0) { if (e.x < e.bounds.x1 || e.x > e.bounds.x2) e.vx = -e.vx; } if (e.vy !== 0) { if (e.y < e.bounds.y1 || e.y > e.bounds.y2) e.vy = -e.vy; } }
-                else if (e.type === 'circle') { e.angle += e.angV; e.x = e.cx + Math.cos(e.angle) * e.radius; e.y = e.cy + Math.sin(e.angle) * e.radius; }
-                else if (e.type === 'wave') { e.t += e.angV; e.x = e.ox + Math.cos(e.t) * e.radius; e.y = e.oy + Math.sin(e.t * 2.3) * (e.radius * 0.6); }
-                else if (e.type === 'bounce') { e.x += e.vx; e.y += e.vy; if (e.x < e.bounds.x1 || e.x > e.bounds.x2) e.vx = -e.vx; if (e.y < e.bounds.y1 || e.y > e.bounds.y2) e.vy = -e.vy; }
-            }
-        }
-
-        function checkCoinCollisions() {
-            const pc = { x: player.x + player.w / 2, y: player.y + player.h / 2 };
-            for (let c of coinsLeft) { if (!c.collected) { const dx = pc.x - c.x, dy = pc.y - c.y; if (Math.sqrt(dx * dx + dy * dy) < COIN_R + PSIZE / 2) { c.collected = true; coinsCollected++; updateHUD(); } } }
-        }
-
-        function checkEnemyCollisions() {
-            const px = player.x, py = player.y, pw = player.w, ph = player.h;
-            for (let e of enemies) { const cx = Math.max(px, Math.min(e.x, px + pw)), cy = Math.max(py, Math.min(e.y, py + ph)), dx = e.x - cx, dy = e.y - cy; if (dx * dx + dy * dy < e.r * e.r) return true; }
-            return false;
-        }
-
-        function checkGoal() {
-            if (coinsLeft.some(c => !c.collected)) return false;
-            const g = ld.end;
-            return player.x < g.x + g.w && player.x + player.w > g.x && player.y < g.y + g.h && player.y + player.h > g.y;
+        function checkCircleRect(circle, rect) {
+            const distX = Math.abs(circle.x - rect.x - rect.w/2), distY = Math.abs(circle.y - rect.y - rect.h/2);
+            if (distX > (rect.w/2 + circle.r) || distY > (rect.h/2 + circle.r)) return false;
+            if (distX <= (rect.w/2) || distY <= (rect.h/2)) return true;
+            const dx = distX - rect.w/2, dy = distY - rect.h/2;
+            return (dx*dx + dy*dy <= (circle.r*circle.r));
         }
 
         function die() {
-            deaths++; if (deaths > bestDeaths) bestDeaths = deaths;
-            flash = 20; gameRunning = false;
-            const msg = deathMessages[Math.floor(Math.random() * deathMessages.length)];
-            showOverlay('SE FODEU, VOCÊ MORREU!', msg, 'TENTAR NOVAMENTE', () => { loadLevel(level); gameRunning = true; hideOverlay(); });
+            deaths++; gameRunning = false;
+            createExplosion(player.x + player.w/2, player.y + player.h/2, '#ff0055');
+            document.getElementById('ov-title').textContent = "SE FODEU, VOCÊ MORREU!";
+            document.getElementById('ov-desc').textContent = deathMessages[Math.floor(Math.random()*deathMessages.length)];
+            document.getElementById('start-btn').textContent = "TENTAR NOVAMENTE";
+            document.getElementById('overlay').style.display = "flex";
+            updateHUD();
+        }
+
+        function createExplosion(x, y, color) {
+            for(let i=0; i<20; i++) entities.particles.push({ x, y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, life: 30, color });
         }
 
         function nextLevel() {
-            level++; if (level > 30) { showVictory(); return; }
-            const msg = levelUpMessages[Math.floor(Math.random() * levelUpMessages.length)];
-            showOverlay('NÍVEL ' + (level - 1) + ' COMPLETO!', msg, 'PRÓXIMO NÍVEL', () => { loadLevel(level); gameRunning = true; hideOverlay(); });
-            gameRunning = false;
-        }
-
-        function showOverlay(title, desc, btnText, cb) {
-            const ov = document.getElementById('overlay');
-            ov.querySelector('h1').textContent = title;
-            ov.querySelector('p').textContent = desc;
-            const bc = ov.querySelector('#overlay-buttons');
-            bc.innerHTML = '';
-            const btn = document.createElement('button');
-            btn.textContent = btnText;
-            btn.addEventListener('click', cb);
-            bc.appendChild(btn);
-            ov.style.display = 'flex';
-        }
-        function hideOverlay() { document.getElementById('overlay').style.display = 'none'; }
-
-        document.getElementById('start-btn').addEventListener('click', function () { loadLevel(1); gameRunning = true; hideOverlay(); });
-        document.getElementById('skip-btn-fixed').addEventListener('click', function () {
-            if (gameRunning) {
-                if (skipCount >= MAX_SKIPS) {
-                    alert('Sem pulos restantes! (Limite: ' + MAX_SKIPS + ')');
-                    return;
-                }
+            if (level >= 50) {
                 gameRunning = false;
-                showMathChallenge();
+                document.getElementById('ov-title').textContent = "VOCÊ VENCEU O IMPOSSÍVEL! 🎉";
+                document.getElementById('ov-desc').textContent = `Completou todos os 50 níveis com ${deaths} mortes.\nVocê é um gênio masoquista!`;
+                document.getElementById('start-btn').textContent = "REINICIAR TUDO";
+                document.getElementById('overlay').style.display = "flex";
+                level = 1; deaths = 0; return;
             }
-        });
+            level++; gameRunning = false;
+            document.getElementById('ov-title').textContent = `NÍVEL ${level-1} COMPLETO!`;
+            document.getElementById('ov-desc').textContent = "Parabéns! Você conseguiu... por enquanto.";
+            document.getElementById('start-btn').textContent = "PRÓXIMO NÍVEL";
+            document.getElementById('overlay').style.display = "flex";
+            updateHUD();
+        }
 
-        function drawGrid() { ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 0.5; for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * CELL); ctx.lineTo(W, r * CELL); ctx.stroke(); } for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c * CELL, 0); ctx.lineTo(c * CELL, H); ctx.stroke(); } }
-        function drawSafe() { if (!ld || !ld.safe) return; for (let s of ld.safe) { ctx.fillStyle = 'rgba(100,180,100,0.12)'; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeStyle = 'rgba(100,200,100,0.3)'; ctx.lineWidth = 1; ctx.strokeRect(s.x, s.y, s.w, s.h); } }
-        function drawGoal() { if (!ld || !ld.end) return; const allCoin = !coinsLeft.some(c => !c.collected); if (!allCoin) return; const g = ld.end; ctx.fillStyle = 'rgba(50,220,100,0.5)'; ctx.fillRect(g.x, g.y, g.w, g.h); ctx.strokeStyle = '#32dc64'; ctx.lineWidth = 2; ctx.strokeRect(g.x, g.y, g.w, g.h); ctx.fillStyle = '#32dc64'; ctx.font = 'bold 11px Courier New'; ctx.textAlign = 'center'; ctx.fillText('FIM', g.x + g.w / 2, g.y + g.h / 2 + 4); }
-        function drawWalls() { if (!ld || !ld.walls) return; for (let w of ld.walls) { ctx.fillStyle = '#000'; ctx.fillRect(w.x, w.y, w.w, w.h); ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(w.x, w.y, w.w, w.h); } }
-        function drawCoins() { if (!coinsLeft) return; for (let c of coinsLeft) { if (c.collected) continue; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fillStyle = '#FFD700'; ctx.fill(); ctx.strokeStyle = '#FFA500'; ctx.lineWidth = 1.5; ctx.stroke(); } }
-        function drawEnemies() { if (!enemies) return; for (let e of enemies) { ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fillStyle = '#4499FF'; ctx.fill(); ctx.strokeStyle = '#88CCFF'; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.arc(e.x - 3, e.y - 3, e.r * 0.25, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill(); } }
-        function drawPlayer() { if (flash > 0 && flash % 4 < 2) return; const p = player; ctx.fillStyle = '#FF0000'; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeStyle = '#ff6688'; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(p.x + 3, p.y + 3, 4, 4); }
-
-        function movePlayer() {
+        function update() {
+            if (!gameRunning) return;
+            frame++;
             let dx = 0, dy = 0;
-            if (keys['ArrowLeft'] || keys['a'] || keys['A'] || mobileDir.left) dx -= SPEED;
-            if (keys['ArrowRight'] || keys['d'] || keys['D'] || mobileDir.right) dx += SPEED;
-            if (keys['ArrowUp'] || keys['w'] || keys['W'] || mobileDir.up) dy -= SPEED;
-            if (keys['ArrowDown'] || keys['s'] || keys['S'] || mobileDir.down) dy += SPEED;
-            let nx = player.x + dx, ny = player.y + dy;
-            if (!wallCollision(nx, player.y)) player.x = Math.max(0, Math.min(W - player.w, nx));
-            if (!wallCollision(player.x, ny)) player.y = Math.max(0, Math.min(H - player.h, ny));
-        }
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= player.speed;
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += player.speed;
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= player.speed;
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += player.speed;
+            player.x = Math.max(0, Math.min(W - player.w, player.x + dx));
+            player.y = Math.max(0, Math.min(H - player.h, player.y + dy));
 
-        function wallCollision(nx, ny) { if (!ld || !ld.walls) return false; for (let w of ld.walls) { if (nx < w.x + w.w && nx + player.w > w.x && ny < w.y + w.h && ny + player.h > w.y) return true; } return false; }
-
-        function loop() {
-            requestAnimationFrame(loop);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-            if (!gameRunning) { drawGrid(); if (ld) { drawSafe(); drawWalls(); drawGoal(); drawCoins(); drawEnemies(); drawPlayer(); } return; }
-            if (flash > 0) flash--;
-            drawGrid(); drawSafe(); drawWalls(); drawGoal(); drawCoins(); movePlayer();
-            if (ld.blockGoal && ld.block) {
-                let b = ld.block;
-                if (player.x < b.x + b.w && player.x + player.w > b.x && player.y < b.y + b.h && player.y + player.h > b.y) {
-                    b.x += (keys['ArrowRight'] || keys['d'] || keys['D'] || mobileDir.right) ? SPEED : 0;
-                    b.x -= (keys['ArrowLeft'] || keys['a'] || keys['A'] || mobileDir.left) ? SPEED : 0;
-                    b.y += (keys['ArrowDown'] || keys['s'] || keys['S'] || mobileDir.down) ? SPEED : 0;
-                    b.y -= (keys['ArrowUp'] || keys['w'] || keys['W'] || mobileDir.up) ? SPEED : 0;
-                }
-                ctx.fillStyle = '#8B4513'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#fff'; ctx.strokeRect(b.x, b.y, b.w, b.h);
-                let t = ld.blockTarget; ctx.strokeStyle = '#00FF00'; ctx.strokeRect(t.x, t.y, t.w, t.h);
-                if (b.x > t.x && b.x < t.x + t.w && b.y > t.y && b.y < t.y + t.h) nextLevel();
+            for(let e of entities.enemies) { e.update(); if (checkCircleRect(e, player)) { die(); return; } }
+            for(let l of entities.lasers) { l.update(); if (l.active && player.x < l.x + l.w && player.x + player.w > l.x && player.y < l.y + l.h && player.y + player.h > l.y) { die(); return; } }
+            for(let w of entities.walls) { w.update(); if (player.x < w.x + w.w && player.x + player.w > w.x && player.y < w.y + w.h && player.y + player.h > w.y) { die(); return; } }
+            for(let p of entities.portals) {
+                const p1 = { x: p.x1, y: p.y1, w: 30, h: 30 }, p2 = { x: p.x2, y: p.y2, w: 30, h: 30 };
+                if (player.x < p1.x + 30 && player.x + player.w > p1.x && player.y < p1.y + 30 && player.y + player.h > p1.y) { player.x = p.x2; player.y = p.y2; createExplosion(p.x1+15, p.y1+15, '#00ff88'); }
+                else if (player.x < p2.x + 30 && player.x + player.w > p2.x && player.y < p2.y + 30 && player.y + player.h > p2.y) { player.x = p.x1; player.y = p.y1; createExplosion(p.x2+15, p.y2+15, '#00ff88'); }
             }
-            moveEnemies(); drawEnemies(); drawPlayer(); checkCoinCollisions();
-            if (checkEnemyCollisions()) { die(); return; }
-            if (checkGoal()) nextLevel();
-            if (flash > 0) { ctx.fillStyle = `rgba(255,0,0,${flash / 40})`; ctx.fillRect(0, 0, W, H); }
+            for(let c of entities.coins) { if (!c.collected && checkCircleRect(c, player)) { c.collected = true; createExplosion(c.x, c.y, '#f1c40f'); updateHUD(); } }
+            for(let i=entities.particles.length-1; i>=0; i--) { const p = entities.particles[i]; p.x += p.vx; p.y += p.vy; p.life--; if (p.life <= 0) entities.particles.splice(i, 1); }
+            if (goal.active && player.x < goal.x + goal.w && player.x + player.w > goal.x && player.y < goal.y + goal.h && player.y + player.h > goal.y) nextLevel();
         }
-        requestAnimationFrame(loop);
 
-        document.addEventListener('keydown', e => { keys[e.key] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); });
-        document.addEventListener('keyup', e => { keys[e.key] = false; });
-
-        function setupMobileBtn(id, dir) {
-            const btn = document.getElementById(id);
-            btn.addEventListener('touchstart', e => { e.preventDefault(); mobileDir[dir] = true; }, { passive: false });
-            btn.addEventListener('touchend', e => { e.preventDefault(); mobileDir[dir] = false; }, { passive: false });
-            btn.addEventListener('mousedown', () => mobileDir[dir] = true);
-            btn.addEventListener('mouseup', () => mobileDir[dir] = false);
-            btn.addEventListener('mouseleave', () => mobileDir[dir] = false);
+        function draw() {
+            ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+            for(let i=0; i<W; i+=40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+            for(let i=0; i<H; i+=40) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+            ctx.fillStyle = 'rgba(46, 204, 113, 0.05)'; ctx.fillRect(0, 0, 100, H);
+            ctx.fillStyle = goal.active ? 'rgba(0, 242, 255, 0.2)' : 'rgba(255, 255, 255, 0.05)';
+            ctx.strokeStyle = goal.active ? '#00f2ff' : '#333'; ctx.lineWidth = 3;
+            ctx.fillRect(goal.x, goal.y, goal.w, goal.h); ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
+            ctx.fillStyle = ctx.strokeStyle; ctx.font = "bold 14px Consolas"; ctx.textAlign = "center";
+            ctx.fillText(goal.active ? "SAÍDA" : "BLOQUEADO", goal.x + goal.w/2, goal.y + goal.h/2 + 5);
+            for(let p of entities.portals) { ctx.strokeStyle = '#00ff88'; ctx.setLineDash([4, 4]); ctx.strokeRect(p.x1, p.y1, 30, 30); ctx.strokeRect(p.x2, p.y2, 30, 30); ctx.setLineDash([]); }
+            for(let c of entities.coins) { if (!c.collected) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fillStyle = '#f1c40f'; ctx.shadowBlur = 10; ctx.shadowColor = '#f1c40f'; ctx.fill(); ctx.shadowBlur = 0; } }
+            for(let e of entities.enemies) e.draw();
+            for(let l of entities.lasers) l.draw();
+            for(let w of entities.walls) w.draw();
+            for(let p of entities.particles) { ctx.fillStyle = p.color; ctx.globalAlpha = p.life/30; ctx.fillRect(p.x, p.y, 3, 3); }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#ff0055'; ctx.shadowBlur = 15; ctx.shadowColor = '#ff0055'; ctx.fillRect(player.x, player.y, player.w, player.h); ctx.shadowBlur = 0;
+            requestAnimationFrame(() => { update(); draw(); });
         }
-        setupMobileBtn('btn-up', 'up');
-        setupMobileBtn('btn-down', 'down');
-        setupMobileBtn('btn-left', 'left');
-        setupMobileBtn('btn-right', 'right');
+
+        document.addEventListener('keydown', e => { keys[e.key] = true; if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) e.preventDefault(); });
+        document.addEventListener('keyup', e => keys[e.key] = false);
+        document.getElementById('start-btn').addEventListener('click', () => { document.getElementById('overlay').style.display = "none"; loadLevel(level); gameRunning = true; });
+        document.getElementById('skip-btn').addEventListener('click', () => { deaths += 50; level++; if(level > 50) level = 50; loadLevel(level); updateHUD(); });
+        function setupMob(id, k) { const b = document.getElementById(id); b.addEventListener('touchstart', (e) => { e.preventDefault(); keys[k] = true; }); b.addEventListener('touchend', (e) => { e.preventDefault(); keys[k] = false; }); }
+        setupMob('btn-up', 'w'); setupMob('btn-down', 's'); setupMob('btn-left', 'a'); setupMob('btn-right', 'd');
+        draw();
     </script>
 </body>
-
 </html>
